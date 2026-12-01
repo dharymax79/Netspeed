@@ -17,7 +17,7 @@ import com.example.data.model.DataLimitPeriod
 import com.example.data.model.DataLimitScope
 
 object DataAlertNotifier {
-    const val CHANNEL_LIVE_SPEED = "channel_live_speed"
+    const val CHANNEL_LIVE_SPEED = "channel_live_speed_v2"
     const val CHANNEL_DATA_ALERTS = "channel_data_alerts"
     const val NOTIF_ID_LIVE = 1001
     private const val NOTIF_ID_ALERT_80 = 2080
@@ -30,12 +30,14 @@ object DataAlertNotifier {
             val liveChannel = NotificationChannel(
                 CHANNEL_LIVE_SPEED,
                 context.getString(R.string.notif_channel_name),
-                NotificationManager.IMPORTANCE_LOW,
+                NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
                 description = context.getString(R.string.notif_channel_desc)
                 setShowBadge(false)
                 enableVibration(false)
+                enableLights(false)
                 setSound(null, null)
+                lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
             }
 
             val alertsChannel = NotificationChannel(

@@ -12,6 +12,7 @@ import com.example.data.model.AppThemeMode
 import com.example.data.model.DataLimitPeriod
 import com.example.data.model.DataLimitScope
 import com.example.data.model.SpeedUnit
+import com.example.data.model.StatusBarSpeedMode
 import com.example.data.model.UserPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -25,6 +26,8 @@ class UserPreferencesRepository(private val context: Context) {
         val LIVE_NOTIFICATION = booleanPreferencesKey("live_notification")
         val SHOW_USAGE_IN_NOTIF = booleanPreferencesKey("show_usage_in_notif")
         val QUIET_WHEN_OFFLINE = booleanPreferencesKey("quiet_when_offline")
+        val STATUS_BAR_MODE = stringPreferencesKey("status_bar_mode")
+        val AUTO_START_BOOT = booleanPreferencesKey("auto_start_boot")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DATA_LIMIT_ENABLED = booleanPreferencesKey("data_limit_enabled")
         val DATA_LIMIT_BYTES = longPreferencesKey("data_limit_bytes")
@@ -41,6 +44,9 @@ class UserPreferencesRepository(private val context: Context) {
             liveNotificationEnabled = prefs[Keys.LIVE_NOTIFICATION] ?: true,
             showUsageInNotification = prefs[Keys.SHOW_USAGE_IN_NOTIF] ?: true,
             quietWhenOffline = prefs[Keys.QUIET_WHEN_OFFLINE] ?: false,
+            statusBarSpeedMode = prefs[Keys.STATUS_BAR_MODE]?.let { runCatching { StatusBarSpeedMode.valueOf(it) }.getOrNull() }
+                ?: StatusBarSpeedMode.DOWNLOAD_ONLY,
+            autoStartOnBoot = prefs[Keys.AUTO_START_BOOT] ?: true,
             themeMode = prefs[Keys.THEME_MODE]?.let { runCatching { AppThemeMode.valueOf(it) }.getOrNull() }
                 ?: AppThemeMode.DARK,
             dataLimitEnabled = prefs[Keys.DATA_LIMIT_ENABLED] ?: false,
@@ -68,6 +74,14 @@ class UserPreferencesRepository(private val context: Context) {
 
     suspend fun setQuietWhenOffline(quiet: Boolean) {
         context.dataStore.edit { it[Keys.QUIET_WHEN_OFFLINE] = quiet }
+    }
+
+    suspend fun setStatusBarSpeedMode(mode: StatusBarSpeedMode) {
+        context.dataStore.edit { it[Keys.STATUS_BAR_MODE] = mode.name }
+    }
+
+    suspend fun setAutoStartOnBoot(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.AUTO_START_BOOT] = enabled }
     }
 
     suspend fun setThemeMode(mode: AppThemeMode) {

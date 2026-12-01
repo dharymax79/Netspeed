@@ -13,6 +13,7 @@ import com.example.data.model.LiveSpeedState
 import com.example.data.model.SpeedTestPhase
 import com.example.data.model.SpeedTestState
 import com.example.data.model.SpeedUnit
+import com.example.data.model.StatusBarSpeedMode
 import com.example.data.model.UserPreferences
 import com.example.data.monitor.DataAlertNotifier
 import com.example.service.SpeedMonitorService
@@ -118,6 +119,18 @@ class SpeedMeterViewModel(application: Application) : AndroidViewModel(applicati
     fun setQuietWhenOffline(quiet: Boolean) {
         viewModelScope.launch {
             container.preferencesRepository.setQuietWhenOffline(quiet)
+        }
+    }
+
+    fun setStatusBarSpeedMode(mode: StatusBarSpeedMode) {
+        viewModelScope.launch {
+            container.preferencesRepository.setStatusBarSpeedMode(mode)
+        }
+    }
+
+    fun setAutoStartOnBoot(enabled: Boolean) {
+        viewModelScope.launch {
+            container.preferencesRepository.setAutoStartOnBoot(enabled)
         }
     }
 

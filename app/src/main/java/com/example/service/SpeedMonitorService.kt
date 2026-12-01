@@ -15,6 +15,7 @@ import com.example.R
 import com.example.SpeedMeterApp
 import com.example.data.model.LiveSpeedState
 import com.example.data.model.NetworkType
+import com.example.data.model.StatusBarSpeedMode
 import com.example.data.model.UserPreferences
 import com.example.data.monitor.DataAlertNotifier
 import com.example.data.monitor.SpeedFormatter
@@ -95,6 +96,17 @@ class SpeedMonitorService : Service() {
         val downStr = SpeedFormatter.formatSpeed(live.downloadBytesPerSec, prefs.speedUnit)
         val upStr = SpeedFormatter.formatSpeed(live.uploadBytesPerSec, prefs.speedUnit)
 
+        val isOffline = live.networkType == NetworkType.OFFLINE
+        val iconSpeedBytes = when (prefs.statusBarSpeedMode) {
+            StatusBarSpeedMode.DOWNLOAD_ONLY -> live.downloadBytesPerSec
+            StatusBarSpeedMode.TOTAL_COMBINED -> live.downloadBytesPerSec + live.uploadBytesPerSec
+        }
+        val dynamicSpeedIcon = StatusBarIconRenderer.createSpeedIcon(
+            bytesPerSec = iconSpeedBytes,
+            unit = prefs.speedUnit,
+            isOffline = isOffline && prefs.quietWhenOffline,
+        )
+
         val netLabel = when (live.networkType) {
             NetworkType.WIFI -> "Wi-Fi"
             NetworkType.CELLULAR -> "بيانات الهاتف"
@@ -103,7 +115,7 @@ class SpeedMonitorService : Service() {
             NetworkType.OFFLINE -> "غير متصل"
         }
 
-        val title = if (live.networkType == NetworkType.OFFLINE && prefs.quietWhenOffline) {
+        val title = if (isOffline && prefs.quietWhenOffline) {
             getString(R.string.notif_offline_title)
         } else {
             "↓ $downStr   •   ↑ $upStr"
@@ -140,13 +152,17 @@ class SpeedMonitorService : Service() {
         )
 
         return NotificationCompat.Builder(this, DataAlertNotifier.CHANNEL_LIVE_SPEED)
-            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setSmallIcon(dynamicSpeedIcon)
             .setContentTitle(title)
             .setContentText(contentParts.joinToString(" | "))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setShowWhen(false)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(openPending)
             .addAction(0, getString(R.string.notif_action_stop), stopPending)
             .build()

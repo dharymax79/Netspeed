@@ -4,13 +4,23 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.NetworkCheck
@@ -20,6 +30,7 @@ import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.NetworkCheck
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -29,6 +40,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -36,11 +48,13 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -54,12 +68,20 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.data.model.LiveSpeedState
+import com.example.data.model.NetworkType
+import com.example.data.model.SpeedUnit
+import com.example.data.monitor.SpeedFormatter
 import com.example.ui.SpeedMeterViewModel
 import com.example.ui.screens.HistoryScreen
 import com.example.ui.screens.LiveMeterScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.SpeedTestScreen
+import com.example.ui.theme.AmberAlert
+import com.example.ui.theme.CyanElectric
+import com.example.ui.theme.EmeraldPulse
 import com.example.ui.theme.SpeedMeterTheme
+import com.example.ui.theme.TelemetryMonoFontFamily
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -247,58 +269,144 @@ private fun SpeedMeterRoot(viewModel: SpeedMeterViewModel) {
                     }
                 }
 
-                NavHost(
-                    navController = navController,
-                    startDestination = LiveRoute,
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                    composable<LiveRoute> {
-                        LiveMeterScreen(
-                            liveState = liveState,
-                            preferences = preferences,
-                            onToggleNotification = viewModel::setLiveNotificationEnabled,
-                            onUpdateDataLimit = viewModel::updateDataLimitConfig,
-                            onPermissionGranted = viewModel::startServiceIfPermitted,
-                        )
-                    }
-                    composable<TestRoute> {
-                        SpeedTestScreen(
-                            testState = speedTestState,
-                            speedUnit = preferences.speedUnit,
-                            recentTests = recentSpeedTests,
-                            onStartTest = viewModel::startSpeedTest,
-                            onStopTest = viewModel::stopSpeedTest,
-                            onClearTests = viewModel::clearSpeedTests,
-                        )
-                    }
-                    composable<HistoryRoute> {
-                        HistoryScreen(
-                            liveState = liveState,
-                            preferences = preferences,
-                            dailyUsageList = dailyUsageList,
-                            monthlySummaryList = monthlySummaryList,
-                            onUpdateDataLimit = viewModel::updateDataLimitConfig,
-                            onClearHistory = viewModel::clearUsageHistory,
-                        )
-                    }
-                    composable<SettingsRoute> {
-                        SettingsScreen(
-                            preferences = preferences,
-                            quotaStatus = liveState.quotaStatus,
-                            snackbarHostState = snackbarHostState,
-                            onSetSpeedUnit = viewModel::setSpeedUnit,
-                            onSetLiveNotification = viewModel::setLiveNotificationEnabled,
-                            onSetShowUsageInNotif = viewModel::setShowUsageInNotification,
-                            onSetQuietWhenOffline = viewModel::setQuietWhenOffline,
-                            onSetThemeMode = viewModel::setThemeMode,
-                            onSetDataLimitEnabled = viewModel::setDataLimitEnabled,
-                            onUpdateDataLimitConfig = viewModel::updateDataLimitConfig,
-                            onResetAlertCycle = viewModel::resetAlertCycle,
-                            onResetSessionPeaks = viewModel::resetSessionPeaks,
-                        )
+                Column(modifier = Modifier.fillMaxSize()) {
+                    PersistentTopSpeedBar(
+                        liveState = liveState,
+                        speedUnit = preferences.speedUnit,
+                    )
+
+                    NavHost(
+                        navController = navController,
+                        startDestination = LiveRoute,
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        composable<LiveRoute> {
+                            LiveMeterScreen(
+                                liveState = liveState,
+                                preferences = preferences,
+                                onToggleNotification = viewModel::setLiveNotificationEnabled,
+                                onUpdateDataLimit = viewModel::updateDataLimitConfig,
+                                onPermissionGranted = viewModel::startServiceIfPermitted,
+                            )
+                        }
+                        composable<TestRoute> {
+                            SpeedTestScreen(
+                                testState = speedTestState,
+                                speedUnit = preferences.speedUnit,
+                                recentTests = recentSpeedTests,
+                                onStartTest = viewModel::startSpeedTest,
+                                onStopTest = viewModel::stopSpeedTest,
+                                onClearTests = viewModel::clearSpeedTests,
+                            )
+                        }
+                        composable<HistoryRoute> {
+                            HistoryScreen(
+                                liveState = liveState,
+                                preferences = preferences,
+                                dailyUsageList = dailyUsageList,
+                                monthlySummaryList = monthlySummaryList,
+                                onUpdateDataLimit = viewModel::updateDataLimitConfig,
+                                onClearHistory = viewModel::clearUsageHistory,
+                            )
+                        }
+                        composable<SettingsRoute> {
+                            SettingsScreen(
+                                preferences = preferences,
+                                quotaStatus = liveState.quotaStatus,
+                                snackbarHostState = snackbarHostState,
+                                onSetSpeedUnit = viewModel::setSpeedUnit,
+                                onSetLiveNotification = viewModel::setLiveNotificationEnabled,
+                                onSetShowUsageInNotif = viewModel::setShowUsageInNotification,
+                                onSetQuietWhenOffline = viewModel::setQuietWhenOffline,
+                                onSetStatusBarSpeedMode = viewModel::setStatusBarSpeedMode,
+                                onSetAutoStartOnBoot = viewModel::setAutoStartOnBoot,
+                                onSetThemeMode = viewModel::setThemeMode,
+                                onSetDataLimitEnabled = viewModel::setDataLimitEnabled,
+                                onUpdateDataLimitConfig = viewModel::updateDataLimitConfig,
+                                onResetAlertCycle = viewModel::resetAlertCycle,
+                                onResetSessionPeaks = viewModel::resetSessionPeaks,
+                            )
+                        }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun PersistentTopSpeedBar(
+    liveState: LiveSpeedState,
+    speedUnit: SpeedUnit,
+) {
+    val dotColor = when (liveState.networkType) {
+        NetworkType.WIFI -> CyanElectric
+        NetworkType.CELLULAR -> AmberAlert
+        NetworkType.ETHERNET -> EmeraldPulse
+        NetworkType.VPN -> MaterialTheme.colorScheme.primary
+        NetworkType.OFFLINE -> MaterialTheme.colorScheme.error
+    }
+    val downText = SpeedFormatter.formatSpeed(liveState.downloadBytesPerSec, speedUnit)
+    val upText = SpeedFormatter.formatSpeed(liveState.uploadBytesPerSec, speedUnit)
+
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 2.dp,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .background(dotColor, CircleShape),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
+                        shape = RoundedCornerShape(50),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Text(
+                                text = "↓ $downText",
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontFamily = TelemetryMonoFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                ),
+                                color = CyanElectric,
+                            )
+                            Text(
+                                text = "↑ $upText",
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontFamily = TelemetryMonoFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                ),
+                                color = EmeraldPulse,
+                            )
+                        }
+                    }
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
         }
     }
 }

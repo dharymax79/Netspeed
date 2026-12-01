@@ -48,6 +48,7 @@ import com.example.data.model.DataLimitPeriod
 import com.example.data.model.DataLimitScope
 import com.example.data.model.QuotaStatus
 import com.example.data.model.SpeedUnit
+import com.example.data.model.StatusBarSpeedMode
 import com.example.data.model.UserPreferences
 import com.example.data.monitor.DataAlertNotifier
 import com.example.data.monitor.SpeedFormatter
@@ -63,6 +64,8 @@ fun SettingsScreen(
     onSetLiveNotification: (Boolean) -> Unit,
     onSetShowUsageInNotif: (Boolean) -> Unit,
     onSetQuietWhenOffline: (Boolean) -> Unit,
+    onSetStatusBarSpeedMode: (StatusBarSpeedMode) -> Unit,
+    onSetAutoStartOnBoot: (Boolean) -> Unit,
     onSetThemeMode: (AppThemeMode) -> Unit,
     onSetDataLimitEnabled: (Boolean) -> Unit,
     onUpdateDataLimitConfig: (Long, DataLimitPeriod, DataLimitScope) -> Unit,
@@ -230,6 +233,43 @@ fun SettingsScreen(
                         testTag = "switch_quiet_offline",
                         onCheckedChange = onSetQuietWhenOffline,
                     )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                    SettingsSwitchRow(
+                        title = "التشغيل التلقائي بعد إعادة تشغيل الهاتف",
+                        subtitle = "إبقاء عداد السرعة ظاهراً في الشريط العلوي تلقائياً عند تشغيل الجهاز",
+                        checked = preferences.autoStartOnBoot,
+                        testTag = "switch_auto_start_boot",
+                        onCheckedChange = onSetAutoStartOnBoot,
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                    Text(
+                        text = "قيمة العداد في شريط الحالة العلوي (جوار الساعة)",
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        FilterChip(
+                            selected = preferences.statusBarSpeedMode == StatusBarSpeedMode.DOWNLOAD_ONLY,
+                            onClick = { onSetStatusBarSpeedMode(StatusBarSpeedMode.DOWNLOAD_ONLY) },
+                            label = { Text("التحميل فقط (↓)") },
+                            modifier = Modifier.testTag("statusbar_download_chip"),
+                        )
+                        FilterChip(
+                            selected = preferences.statusBarSpeedMode == StatusBarSpeedMode.TOTAL_COMBINED,
+                            onClick = { onSetStatusBarSpeedMode(StatusBarSpeedMode.TOTAL_COMBINED) },
+                            label = { Text("الإجمالي (↓ + ↑)") },
+                            modifier = Modifier.testTag("statusbar_total_chip"),
+                        )
+                    }
                 }
             }
 

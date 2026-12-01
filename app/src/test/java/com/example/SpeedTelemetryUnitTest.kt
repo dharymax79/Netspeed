@@ -5,6 +5,7 @@ import com.example.data.model.DataLimitScope
 import com.example.data.model.QuotaStatus
 import com.example.data.model.SpeedUnit
 import com.example.data.monitor.SpeedFormatter
+import com.example.service.StatusBarIconRenderer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -18,6 +19,14 @@ class SpeedTelemetryUnitTest {
         assertEquals("1.00 KB/s", SpeedFormatter.formatSpeed(1024L, SpeedUnit.BYTES_PER_SEC))
         assertEquals("1.50 MB/s", SpeedFormatter.formatSpeed(1572864L, SpeedUnit.BYTES_PER_SEC))
         assertEquals("8.00 Mbps", SpeedFormatter.formatSpeed(1_000_000L, SpeedUnit.BITS_PER_SEC))
+    }
+
+    @Test
+    fun statusBarIconRenderer_formatsCompactNumberAndUnit() {
+        assertEquals("0" to "OFF", StatusBarIconRenderer.formatForIcon(0L, SpeedUnit.BYTES_PER_SEC, isOffline = true))
+        assertEquals("15" to "KB/s", StatusBarIconRenderer.formatForIcon(15 * 1024L, SpeedUnit.BYTES_PER_SEC, isOffline = false))
+        assertEquals("2.5" to "MB/s", StatusBarIconRenderer.formatForIcon((2.5 * 1024 * 1024).toLong(), SpeedUnit.BYTES_PER_SEC, isOffline = false))
+        assertEquals("8.0" to "Mbps", StatusBarIconRenderer.formatForIcon(1_000_000L, SpeedUnit.BITS_PER_SEC, isOffline = false))
     }
 
     @Test

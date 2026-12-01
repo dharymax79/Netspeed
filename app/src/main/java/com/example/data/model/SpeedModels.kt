@@ -5,6 +5,11 @@ enum class SpeedUnit {
     BITS_PER_SEC,  // Kbps, Mbps
 }
 
+enum class StatusBarSpeedMode {
+    DOWNLOAD_ONLY,
+    TOTAL_COMBINED,
+}
+
 enum class NetworkType {
     WIFI,
     CELLULAR,
@@ -100,6 +105,8 @@ data class UserPreferences(
     val liveNotificationEnabled: Boolean = true,
     val showUsageInNotification: Boolean = true,
     val quietWhenOffline: Boolean = false,
+    val statusBarSpeedMode: StatusBarSpeedMode = StatusBarSpeedMode.DOWNLOAD_ONLY,
+    val autoStartOnBoot: Boolean = true,
     val themeMode: AppThemeMode = AppThemeMode.DARK,
     val dataLimitEnabled: Boolean = false,
     val dataLimitBytes: Long = 2L * 1024L * 1024L * 1024L, // 2 GB default
