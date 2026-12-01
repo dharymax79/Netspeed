@@ -1,0 +1,402 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.example.R
+import com.example.data.local.DailyUsageEntity
+import com.example.data.model.DataLimitPeriod
+import com.example.data.model.DataLimitScope
+import com.example.data.model.LiveSpeedState
+import com.example.data.model.UserPreferences
+import com.example.data.monitor.SpeedFormatter
+import com.example.ui.MonthlyUsageSummary
+import com.example.ui.components.DailyUsageBarChart
+import com.example.ui.components.DataLimitConfigDialog
+import com.example.ui.components.DataQuotaCard
+import com.example.ui.theme.AmberAlert
+import com.example.ui.theme.CyanElectric
+import com.example.ui.theme.EmeraldPulse
+import com.example.ui.theme.TelemetryMonoFontFamily
+
+@Composable
+fun HistoryScreen(
+    liveState: LiveSpeedState,
+    preferences: UserPreferences,
+    dailyUsageList: List<DailyUsageEntity>,
+    monthlySummaryList: List<MonthlyUsageSummary>,
+    onUpdateDataLimit: (Long, DataLimitPeriod, DataLimitScope) -> Unit,
+    onClearHistory: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var showMonthlyTab by remember { mutableStateOf(false) }
+    var showClearDialog by remember { mutableStateOf(false) }
+    var showLimitDialog by remember { mutableStateOf(false) }
+
+    val todayTotal = liveState.todayWifiBytes + liveState.todayMobileBytes
+    val last7Total = remember(dailyUsageList) {
+        dailyUsageList.take(7).sumOf { it.totalBytes }
+    }
+    val monthTotal = liveState.monthWifiBytes + liveState.monthMobileBytes
+
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        LazyColumn(
+            modifier = Modifier
+                .widthIn(max = 680.dp)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.history_title),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    if (dailyUsageList.isNotEmpty()) {
+                        IconButton(
+                            onClick = { showClearDialog = true },
+                            modifier = Modifier.testTag("clear_usage_history_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.DeleteOutline,
+                                contentDescription = stringResource(R.string.clear_history),
+                                tint = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Summary KPI Cards: Today, 7 Days, This Month
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    SummaryPeriodCard(
+                        title = stringResource(R.string.summary_today),
+                        value = SpeedFormatter.formatShortDataSize(todayTotal),
+                        accent = CyanElectric,
+                        modifier = Modifier.weight(1f),
+                    )
+                    SummaryPeriodCard(
+                        title = stringResource(R.string.summary_7days),
+                        value = SpeedFormatter.formatShortDataSize(last7Total),
+                        accent = AmberAlert,
+                        modifier = Modifier.weight(1f),
+                    )
+                    SummaryPeriodCard(
+                        title = "هذا الشهر",
+                        value = SpeedFormatter.formatShortDataSize(monthTotal),
+                        accent = EmeraldPulse,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+
+            // Data Limit Progress Card
+            item {
+                DataQuotaCard(
+                    quotaStatus = liveState.quotaStatus,
+                    onEditClick = { showLimitDialog = true },
+                )
+            }
+
+            // Daily Stacked Bar Chart
+            item {
+                val dailyLimit = if (preferences.dataLimitEnabled && preferences.dataLimitPeriod == DataLimitPeriod.DAILY) {
+                    preferences.dataLimitBytes
+                } else {
+                    null
+                }
+                DailyUsageBarChart(
+                    dailyItems = dailyUsageList,
+                    dailyLimitBytes = dailyLimit,
+                )
+            }
+
+            // Toggle between Daily Log & Monthly Log
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    FilterChip(
+                        selected = !showMonthlyTab,
+                        onClick = { showMonthlyTab = false },
+                        label = { Text("السجل اليومي") },
+                        modifier = Modifier.testTag("daily_log_chip"),
+                    )
+                    FilterChip(
+                        selected = showMonthlyTab,
+                        onClick = { showMonthlyTab = true },
+                        label = { Text("السجل الشهري") },
+                        modifier = Modifier.testTag("monthly_log_chip"),
+                    )
+                }
+            }
+
+            if (!showMonthlyTab) {
+                if (dailyUsageList.isEmpty()) {
+                    item { EmptyHistoryCard() }
+                } else {
+                    item { TableHeaderRow(dateColumnTitle = stringResource(R.string.col_date)) }
+                    items(dailyUsageList, key = { it.dateKey }) { row ->
+                        UsageTableRow(
+                            label = SpeedFormatter.formatArabicDateLabel(row.dateKey),
+                            wifiBytes = row.wifiBytes,
+                            mobileBytes = row.mobileBytes,
+                        )
+                    }
+                }
+            } else {
+                if (monthlySummaryList.isEmpty()) {
+                    item { EmptyHistoryCard() }
+                } else {
+                    item { TableHeaderRow(dateColumnTitle = "الشهر") }
+                    items(monthlySummaryList, key = { it.monthKey }) { month ->
+                        UsageTableRow(
+                            label = "${SpeedFormatter.formatArabicMonthLabel(month.monthKey)} (${month.daysCount} يوم)",
+                            wifiBytes = month.wifiBytes,
+                            mobileBytes = month.mobileBytes,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showClearDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearDialog = false },
+            title = { Text(stringResource(R.string.clear_history_confirm_title)) },
+            text = { Text(stringResource(R.string.clear_history_confirm_msg)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onClearHistory()
+                        showClearDialog = false
+                    },
+                    modifier = Modifier.testTag("confirm_clear_history_button"),
+                ) {
+                    Text(stringResource(R.string.confirm), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
+
+    if (showLimitDialog) {
+        DataLimitConfigDialog(
+            initialLimitBytes = preferences.dataLimitBytes,
+            initialPeriod = preferences.dataLimitPeriod,
+            initialScope = preferences.dataLimitScope,
+            onDismiss = { showLimitDialog = false },
+            onSave = { bytes, period, scope ->
+                onUpdateDataLimit(bytes, period, scope)
+                showLimitDialog = false
+            },
+        )
+    }
+}
+
+@Composable
+private fun SummaryPeriodCard(
+    title: String,
+    value: String,
+    accent: Color,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 2.dp,
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontFamily = TelemetryMonoFontFamily,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                    color = accent,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TableHeaderRow(dateColumnTitle: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = dateColumnTitle,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1.3f),
+        )
+        Text(
+            text = stringResource(R.string.col_wifi),
+            style = MaterialTheme.typography.labelMedium,
+            color = CyanElectric,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = stringResource(R.string.col_mobile),
+            style = MaterialTheme.typography.labelMedium,
+            color = AmberAlert,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = stringResource(R.string.col_total),
+            style = MaterialTheme.typography.labelMedium,
+            color = EmeraldPulse,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun UsageTableRow(
+    label: String,
+    wifiBytes: Long,
+    mobileBytes: Long,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 1.dp,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1.3f),
+            )
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Text(
+                    text = SpeedFormatter.formatShortDataSize(wifiBytes),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = CyanElectric,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = SpeedFormatter.formatShortDataSize(mobileBytes),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = AmberAlert,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = SpeedFormatter.formatShortDataSize(wifiBytes + mobileBytes),
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = EmeraldPulse,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyHistoryCard() {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Icon(
+                imageVector = Icons.Default.BarChart,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(34.dp),
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.empty_history_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.empty_history_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
