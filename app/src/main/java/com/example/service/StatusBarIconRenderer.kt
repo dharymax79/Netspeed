@@ -27,12 +27,12 @@ object StatusBarIconRenderer {
             color = Color.WHITE
             textAlign = Paint.Align.CENTER
             typeface = Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD)
-            textSize = 50f
+            textSize = 62f
         }
 
-        // Auto-fit value text horizontally inside 92px
-        val maxWidth = ICON_SIZE_PX - 4f
-        while (valuePaint.measureText(valueText) > maxWidth && valuePaint.textSize > 26f) {
+        // Auto-fit value text horizontally inside 94px
+        val maxWidth = ICON_SIZE_PX - 2f
+        while (valuePaint.measureText(valueText) > maxWidth && valuePaint.textSize > 30f) {
             valuePaint.textSize -= 2f
         }
 
@@ -40,17 +40,17 @@ object StatusBarIconRenderer {
             color = Color.WHITE
             textAlign = Paint.Align.CENTER
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textSize = 27f
+            textSize = 33f
         }
 
-        while (unitPaint.measureText(unitText) > maxWidth && unitPaint.textSize > 18f) {
+        while (unitPaint.measureText(unitText) > maxWidth && unitPaint.textSize > 20f) {
             unitPaint.textSize -= 1.5f
         }
 
         val centerX = ICON_SIZE_PX / 2f
         // Draw top number baseline and bottom unit baseline cleanly centered
-        canvas.drawText(valueText, centerX, 50f, valuePaint)
-        canvas.drawText(unitText, centerX, 86f, unitPaint)
+        canvas.drawText(valueText, centerX, 55f, valuePaint)
+        canvas.drawText(unitText, centerX, 92f, unitPaint)
 
         return IconCompat.createWithBitmap(bitmap)
     }

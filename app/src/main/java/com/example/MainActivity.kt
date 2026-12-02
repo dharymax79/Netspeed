@@ -57,6 +57,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -122,6 +123,9 @@ class MainActivity : ComponentActivity() {
                             app.container.speedMonitorRepository.onUiStarted()
                             viewModel.startServiceIfPermitted()
                         }
+                        Lifecycle.Event.ON_RESUME -> {
+                            viewModel.refreshTopApps()
+                        }
                         Lifecycle.Event.ON_STOP -> {
                             app.container.speedMonitorRepository.onUiStopped()
                         }
@@ -160,6 +164,7 @@ private fun SpeedMeterRoot(viewModel: SpeedMeterViewModel) {
     val dailyUsageList by viewModel.dailyUsageList.collectAsStateWithLifecycle()
     val monthlySummaryList by viewModel.monthlySummaryList.collectAsStateWithLifecycle()
     val recentSpeedTests by viewModel.recentSpeedTests.collectAsStateWithLifecycle()
+    val topAppsState by viewModel.topAppsState.collectAsStateWithLifecycle()
 
     val tabs = remember {
         listOf(
@@ -305,6 +310,10 @@ private fun SpeedMeterRoot(viewModel: SpeedMeterViewModel) {
                                 preferences = preferences,
                                 dailyUsageList = dailyUsageList,
                                 monthlySummaryList = monthlySummaryList,
+                                topAppsState = topAppsState,
+                                onSelectTopAppsPeriod = viewModel::setTopAppsPeriod,
+                                onRefreshTopApps = viewModel::refreshTopApps,
+                                onGrantUsagePermission = viewModel::openUsageAccessSettings,
                                 onUpdateDataLimit = viewModel::updateDataLimitConfig,
                                 onClearHistory = viewModel::clearUsageHistory,
                             )
@@ -358,20 +367,20 @@ private fun PersistentTopSpeedBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = 18.dp, vertical = 13.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .size(8.dp)
+                            .size(10.dp)
                             .background(dotColor, CircleShape),
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp),
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -382,15 +391,16 @@ private fun PersistentTopSpeedBar(
                         shape = RoundedCornerShape(50),
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                            modifier = Modifier.padding(horizontal = 15.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Text(
                                 text = "↓ $downText",
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     fontFamily = TelemetryMonoFontFamily,
                                     fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
                                 ),
                                 color = CyanElectric,
                             )
@@ -399,6 +409,7 @@ private fun PersistentTopSpeedBar(
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     fontFamily = TelemetryMonoFontFamily,
                                     fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
                                 ),
                                 color = EmeraldPulse,
                             )

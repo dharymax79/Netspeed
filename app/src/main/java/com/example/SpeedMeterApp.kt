@@ -26,6 +26,8 @@ class AppContainer(application: Application) {
     val activeSpeedTestEngine = ActiveSpeedTestEngine(
         speedTestDao = database.speedTestDao(),
     )
+
+    val appDataUsageRepository = com.example.data.monitor.AppDataUsageRepository(application)
 }
 
 class SpeedMeterApp : Application() {

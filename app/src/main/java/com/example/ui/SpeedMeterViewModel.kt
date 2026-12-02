@@ -15,14 +15,25 @@ import com.example.data.model.SpeedTestState
 import com.example.data.model.SpeedUnit
 import com.example.data.model.StatusBarSpeedMode
 import com.example.data.model.UserPreferences
+import com.example.data.monitor.AppDataUsageItem
 import com.example.data.monitor.DataAlertNotifier
 import com.example.service.SpeedMonitorService
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+data class TopAppsUiState(
+    val hasUsagePermission: Boolean = false,
+    val selectedPeriod: DataLimitPeriod = DataLimitPeriod.DAILY,
+    val apps: List<AppDataUsageItem> = emptyList(),
+    val isLoading: Boolean = false,
+)
 
 data class MonthlyUsageSummary(
     val monthKey: String,
@@ -85,7 +96,46 @@ class SpeedMeterViewModel(application: Application) : AndroidViewModel(applicati
                 initialValue = emptyList(),
             )
 
+    private val _topAppsState = MutableStateFlow(
+        TopAppsUiState(hasUsagePermission = container.appDataUsageRepository.hasUsageStatsPermission()),
+    )
+    val topAppsState: StateFlow<TopAppsUiState> = _topAppsState.asStateFlow()
+
     private var speedTestJob: Job? = null
+
+    init {
+        refreshTopApps()
+    }
+
+    fun setTopAppsPeriod(period: DataLimitPeriod) {
+        if (_topAppsState.value.selectedPeriod == period) return
+        _topAppsState.update { it.copy(selectedPeriod = period) }
+        refreshTopApps()
+    }
+
+    fun refreshTopApps() {
+        viewModelScope.launch {
+            val hasPerm = container.appDataUsageRepository.hasUsageStatsPermission()
+            if (!hasPerm) {
+                _topAppsState.update {
+                    it.copy(hasUsagePermission = false, apps = emptyList(), isLoading = false)
+                }
+                return@launch
+            }
+            _topAppsState.update { it.copy(hasUsagePermission = true, isLoading = true) }
+            val items = container.appDataUsageRepository.getTopApps(
+                period = _topAppsState.value.selectedPeriod,
+                limit = 5,
+            )
+            _topAppsState.update { it.copy(apps = items, isLoading = false) }
+        }
+    }
+
+    fun openUsageAccessSettings() {
+        runCatching {
+            app.startActivity(container.appDataUsageRepository.buildUsageAccessSettingsIntent())
+        }
+    }
 
     fun setSpeedUnit(unit: SpeedUnit) {
         viewModelScope.launch {
