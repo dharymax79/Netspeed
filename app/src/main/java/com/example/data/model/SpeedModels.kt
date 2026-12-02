@@ -24,6 +24,11 @@ enum class AppThemeMode {
     LIGHT,
 }
 
+enum class AppLanguage {
+    ARABIC,
+    ENGLISH,
+}
+
 enum class DataLimitPeriod {
     DAILY,
     MONTHLY,
@@ -108,6 +113,7 @@ data class UserPreferences(
     val statusBarSpeedMode: StatusBarSpeedMode = StatusBarSpeedMode.DOWNLOAD_ONLY,
     val autoStartOnBoot: Boolean = true,
     val themeMode: AppThemeMode = AppThemeMode.DARK,
+    val language: AppLanguage = AppLanguage.ARABIC,
     val dataLimitEnabled: Boolean = false,
     val dataLimitBytes: Long = 2L * 1024L * 1024L * 1024L, // 2 GB default
     val dataLimitPeriod: DataLimitPeriod = DataLimitPeriod.DAILY,

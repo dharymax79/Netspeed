@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.data.model.AppLanguage
 import com.example.data.model.AppThemeMode
 import com.example.data.model.DataLimitPeriod
 import com.example.data.model.DataLimitScope
@@ -29,6 +30,7 @@ class UserPreferencesRepository(private val context: Context) {
         val STATUS_BAR_MODE = stringPreferencesKey("status_bar_mode")
         val AUTO_START_BOOT = booleanPreferencesKey("auto_start_boot")
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val APP_LANGUAGE = stringPreferencesKey("app_language")
         val DATA_LIMIT_ENABLED = booleanPreferencesKey("data_limit_enabled")
         val DATA_LIMIT_BYTES = longPreferencesKey("data_limit_bytes")
         val DATA_LIMIT_PERIOD = stringPreferencesKey("data_limit_period")
@@ -49,6 +51,8 @@ class UserPreferencesRepository(private val context: Context) {
             autoStartOnBoot = prefs[Keys.AUTO_START_BOOT] ?: true,
             themeMode = prefs[Keys.THEME_MODE]?.let { runCatching { AppThemeMode.valueOf(it) }.getOrNull() }
                 ?: AppThemeMode.DARK,
+            language = prefs[Keys.APP_LANGUAGE]?.let { runCatching { AppLanguage.valueOf(it) }.getOrNull() }
+                ?: AppLanguage.ARABIC,
             dataLimitEnabled = prefs[Keys.DATA_LIMIT_ENABLED] ?: false,
             dataLimitBytes = prefs[Keys.DATA_LIMIT_BYTES] ?: (2L * 1024L * 1024L * 1024L),
             dataLimitPeriod = prefs[Keys.DATA_LIMIT_PERIOD]?.let { runCatching { DataLimitPeriod.valueOf(it) }.getOrNull() }
@@ -86,6 +90,10 @@ class UserPreferencesRepository(private val context: Context) {
 
     suspend fun setThemeMode(mode: AppThemeMode) {
         context.dataStore.edit { it[Keys.THEME_MODE] = mode.name }
+    }
+
+    suspend fun setLanguage(language: AppLanguage) {
+        context.dataStore.edit { it[Keys.APP_LANGUAGE] = language.name }
     }
 
     suspend fun setDataLimitEnabled(enabled: Boolean) {

@@ -151,7 +151,7 @@ fun HistoryScreen(
                         modifier = Modifier.weight(1f),
                     )
                     SummaryPeriodCard(
-                        title = "هذا الشهر",
+                        title = stringResource(R.string.summary_this_month),
                         value = SpeedFormatter.formatShortDataSize(monthTotal),
                         accent = EmeraldPulse,
                         modifier = Modifier.weight(1f),
@@ -177,6 +177,7 @@ fun HistoryScreen(
                 DailyUsageBarChart(
                     dailyItems = dailyUsageList,
                     dailyLimitBytes = dailyLimit,
+                    language = preferences.language,
                 )
             }
 
@@ -199,13 +200,13 @@ fun HistoryScreen(
                     FilterChip(
                         selected = !showMonthlyTab,
                         onClick = { showMonthlyTab = false },
-                        label = { Text("السجل اليومي") },
+                        label = { Text(stringResource(R.string.tab_daily_log)) },
                         modifier = Modifier.testTag("daily_log_chip"),
                     )
                     FilterChip(
                         selected = showMonthlyTab,
                         onClick = { showMonthlyTab = true },
-                        label = { Text("السجل الشهري") },
+                        label = { Text(stringResource(R.string.tab_monthly_log)) },
                         modifier = Modifier.testTag("monthly_log_chip"),
                     )
                 }
@@ -218,7 +219,7 @@ fun HistoryScreen(
                     item { TableHeaderRow(dateColumnTitle = stringResource(R.string.col_date)) }
                     items(dailyUsageList, key = { it.dateKey }) { row ->
                         UsageTableRow(
-                            label = SpeedFormatter.formatArabicDateLabel(row.dateKey),
+                            label = SpeedFormatter.formatDateLabel(row.dateKey, preferences.language),
                             wifiBytes = row.wifiBytes,
                             mobileBytes = row.mobileBytes,
                         )
@@ -228,10 +229,10 @@ fun HistoryScreen(
                 if (monthlySummaryList.isEmpty()) {
                     item { EmptyHistoryCard() }
                 } else {
-                    item { TableHeaderRow(dateColumnTitle = "الشهر") }
+                    item { TableHeaderRow(dateColumnTitle = stringResource(R.string.col_month)) }
                     items(monthlySummaryList, key = { it.monthKey }) { month ->
                         UsageTableRow(
-                            label = "${SpeedFormatter.formatArabicMonthLabel(month.monthKey)} (${month.daysCount} يوم)",
+                            label = SpeedFormatter.formatMonthLabel(month.monthKey, preferences.language),
                             wifiBytes = month.wifiBytes,
                             mobileBytes = month.mobileBytes,
                         )
@@ -307,7 +308,7 @@ private fun TopConsumingAppsCard(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "أكثر ٥ تطبيقات استهلاكاً",
+                        text = stringResource(R.string.top_apps_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -320,7 +321,7 @@ private fun TopConsumingAppsCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
-                            contentDescription = "تحديث استهلاك التطبيقات",
+                            contentDescription = stringResource(R.string.top_apps_refresh_desc),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
@@ -333,13 +334,13 @@ private fun TopConsumingAppsCard(
                 FilterChip(
                     selected = state.selectedPeriod == DataLimitPeriod.DAILY,
                     onClick = { onSelectPeriod(DataLimitPeriod.DAILY) },
-                    label = { Text("اليوم") },
+                    label = { Text(stringResource(R.string.summary_today)) },
                     modifier = Modifier.testTag("top_apps_daily_chip"),
                 )
                 FilterChip(
                     selected = state.selectedPeriod == DataLimitPeriod.MONTHLY,
                     onClick = { onSelectPeriod(DataLimitPeriod.MONTHLY) },
-                    label = { Text("هذا الشهر") },
+                    label = { Text(stringResource(R.string.summary_this_month)) },
                     modifier = Modifier.testTag("top_apps_monthly_chip"),
                 )
             }
@@ -362,14 +363,14 @@ private fun TopConsumingAppsCard(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "مطلوب صلاحية الوصول لبيانات الاستخدام",
+                                text = stringResource(R.string.top_apps_perm_title),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "اسمح للتطبيق بقراءة إحصائيات الاستخدام من إعدادات النظام لعرض أكثر ٥ تطبيقات استهلاكاً للإنترنت.",
+                            text = stringResource(R.string.top_apps_perm_desc),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
                         )
@@ -378,7 +379,7 @@ private fun TopConsumingAppsCard(
                             onClick = onGrantPermission,
                             modifier = Modifier.testTag("grant_usage_access_button"),
                         ) {
-                            Text("منح صلاحية الاستخدام")
+                            Text(stringResource(R.string.top_apps_perm_btn))
                         }
                     }
                 }
@@ -393,7 +394,7 @@ private fun TopConsumingAppsCard(
                 }
             } else if (state.apps.isEmpty()) {
                 Text(
-                    text = "لا توجد بيانات استهلاك مسجلة للتطبيقات في هذه الفترة بعد.",
+                    text = stringResource(R.string.top_apps_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 8.dp),

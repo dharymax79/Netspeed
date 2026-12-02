@@ -99,7 +99,7 @@ fun DataQuotaCard(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "حد استهلاك البيانات",
+                        text = stringResource(R.string.quota_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -111,7 +111,7 @@ fun DataQuotaCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Edit,
-                        contentDescription = "تعديل حد البيانات",
+                        contentDescription = stringResource(R.string.quota_edit_desc),
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 }
@@ -119,7 +119,7 @@ fun DataQuotaCard(
 
             if (!quotaStatus.enabled) {
                 Text(
-                    text = "اضبط حداً أقصى ليصلك إشعار فوري عند بلوغ 80% أو 100% من باقتك.",
+                    text = stringResource(R.string.quota_empty_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -128,11 +128,19 @@ fun DataQuotaCard(
                     onClick = onEditClick,
                     modifier = Modifier.testTag("setup_data_limit_button"),
                 ) {
-                    Text(text = "ضبط حد الاستهلاك")
+                    Text(text = stringResource(R.string.quota_setup_cta))
                 }
             } else {
-                val periodText = if (quotaStatus.period == DataLimitPeriod.DAILY) "يومي" else "شهري"
-                val scopeText = if (quotaStatus.scope == DataLimitScope.MOBILE_ONLY) "بيانات الهاتف" else "الكل (Wi-Fi + الهاتف)"
+                val periodText = if (quotaStatus.period == DataLimitPeriod.DAILY) {
+                    stringResource(R.string.quota_period_daily)
+                } else {
+                    stringResource(R.string.quota_period_monthly)
+                }
+                val scopeText = if (quotaStatus.scope == DataLimitScope.MOBILE_ONLY) {
+                    stringResource(R.string.quota_scope_mobile)
+                } else {
+                    stringResource(R.string.quota_scope_all)
+                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -189,7 +197,7 @@ fun DataQuotaCard(
                                 shape = RoundedCornerShape(50),
                             ) {
                                 Text(
-                                    text = "تجاوزت الحد 100%",
+                                    text = stringResource(R.string.quota_exceeded_badge),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = CoralDanger,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
@@ -202,7 +210,7 @@ fun DataQuotaCard(
                                 shape = RoundedCornerShape(50),
                             ) {
                                 Text(
-                                    text = "تنبيه 80%",
+                                    text = stringResource(R.string.quota_warning_badge),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = AmberAlert,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
@@ -211,7 +219,7 @@ fun DataQuotaCard(
                         }
                         else -> {
                             Text(
-                                text = "تنبيه عند 80% و 100%",
+                                text = stringResource(R.string.quota_hint_badge),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = CyanElectric,
                             )
@@ -265,20 +273,20 @@ fun DataLimitConfigDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "ضبط حد استهلاك البيانات",
+                text = stringResource(R.string.quota_dialog_title),
                 style = MaterialTheme.typography.titleLarge,
             )
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "يرسل التطبيق إشعار تنبيه تلقائياً عند بلوغ 80% وإشعار تحذير عند 100% من الحد.",
+                    text = stringResource(R.string.quota_dialog_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
                 Text(
-                    text = "اختر قيمة سريعة أو أدخل حداً مخصصاً:",
+                    text = stringResource(R.string.quota_dialog_presets),
                     style = MaterialTheme.typography.labelLarge,
                 )
 
@@ -314,7 +322,7 @@ fun DataLimitConfigDialog(
                                 amountText = input
                             }
                         },
-                        label = { Text("الحد الأقصى") },
+                        label = { Text(stringResource(R.string.quota_dialog_max_label)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier
@@ -337,39 +345,39 @@ fun DataLimitConfigDialog(
                 }
 
                 Text(
-                    text = "دورة الاحتساب:",
+                    text = stringResource(R.string.quota_dialog_period_label),
                     style = MaterialTheme.typography.labelLarge,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = selectedPeriod == DataLimitPeriod.DAILY,
                         onClick = { selectedPeriod = DataLimitPeriod.DAILY },
-                        label = { Text("يومي") },
+                        label = { Text(stringResource(R.string.quota_period_daily)) },
                         modifier = Modifier.testTag("period_daily_chip"),
                     )
                     FilterChip(
                         selected = selectedPeriod == DataLimitPeriod.MONTHLY,
                         onClick = { selectedPeriod = DataLimitPeriod.MONTHLY },
-                        label = { Text("شهري") },
+                        label = { Text(stringResource(R.string.quota_period_monthly)) },
                         modifier = Modifier.testTag("period_monthly_chip"),
                     )
                 }
 
                 Text(
-                    text = "نطاق المراقبة:",
+                    text = stringResource(R.string.quota_dialog_scope_label),
                     style = MaterialTheme.typography.labelLarge,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = selectedScope == DataLimitScope.MOBILE_ONLY,
                         onClick = { selectedScope = DataLimitScope.MOBILE_ONLY },
-                        label = { Text("بيانات الهاتف") },
+                        label = { Text(stringResource(R.string.quota_scope_mobile)) },
                         modifier = Modifier.testTag("scope_mobile_chip"),
                     )
                     FilterChip(
                         selected = selectedScope == DataLimitScope.ALL_DATA,
                         onClick = { selectedScope = DataLimitScope.ALL_DATA },
-                        label = { Text("Wi-Fi + الهاتف") },
+                        label = { Text(stringResource(R.string.quota_scope_all_short)) },
                         modifier = Modifier.testTag("scope_all_chip"),
                     )
                 }

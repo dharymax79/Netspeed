@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">عداد السرعة</string>
+    <string name="app_name">مراقب سرعه الانترنت</string>
 
     <!-- Navigation -->
     <string name="nav_live">القياس</string>
@@ -24,20 +24,45 @@
     <string name="status_connected_ethernet">متصل عبر الإيثرنت</string>
     <string name="status_connected_vpn">متصل عبر VPN</string>
     <string name="status_disconnected">غير متصل بالإنترنت</string>
-    <string name="monitor_active">المراقبة نشطة</string>
-    <string name="monitor_paused">المراقبة متوقفة</string>
+    <string name="notif_badge_active">إشعار نشط</string>
+    <string name="notif_badge_paused">إشعار متوقف</string>
     <string name="toggle_notification_on">تشغيل الإشعار المباشر</string>
     <string name="toggle_notification_off">إيقاف الإشعار المباشر</string>
     <string name="notification_permission_banner_title">عرض السرعة في شريط الإشعارات</string>
     <string name="notification_permission_banner_desc">اسمح بالإشعارات لعرض سرعة التحميل والرفع مباشرة في شريط الحالة أثناء استخدام التطبيقات الأخرى.</string>
     <string name="grant_permission">تفعيل الإذن</string>
-    <string name="link_speed_format">سرعة الربط: %s</string>
 
-    <!-- Notification -->
+    <!-- Notification & Alerts -->
     <string name="notif_channel_name">سرعة الإنترنت المباشرة</string>
     <string name="notif_channel_desc">يعرض سرعة التحميل والرفع في الوقت الفعلي واستهلاك البيانات اليومي</string>
     <string name="notif_action_stop">إيقاف</string>
     <string name="notif_offline_title">لا يوجد اتصال بالإنترنت</string>
+    <string name="notif_today_prefix">اليوم</string>
+    <string name="notif_limit_prefix">الحد</string>
+    <string name="alerts_channel_name">تنبيهات حد استهلاك البيانات</string>
+    <string name="alerts_channel_desc">إشعارات فورية عند وصول استهلاك البيانات إلى 80% أو 100% من الحد المحدد</string>
+
+    <!-- Data Quota -->
+    <string name="quota_title">حد استهلاك البيانات</string>
+    <string name="quota_edit_desc">تعديل حد البيانات</string>
+    <string name="quota_empty_desc">اضبط حداً أقصى ليصلك إشعار فوري عند بلوغ 80% أو 100% من باقتك.</string>
+    <string name="quota_setup_cta">ضبط حد الاستهلاك</string>
+    <string name="quota_period_daily">يومي</string>
+    <string name="quota_period_monthly">شهري</string>
+    <string name="quota_scope_mobile">بيانات الهاتف</string>
+    <string name="quota_scope_mobile_only">بيانات الهاتف فقط</string>
+    <string name="quota_scope_all">الكل (Wi-Fi + الهاتف)</string>
+    <string name="quota_scope_all_short">Wi-Fi + الهاتف</string>
+    <string name="quota_exceeded_badge">تجاوزت الحد 100%</string>
+    <string name="quota_warning_badge">تنبيه 80%</string>
+    <string name="quota_hint_badge">تنبيه عند 80% و 100%</string>
+    <string name="quota_dialog_title">ضبط حد استهلاك البيانات</string>
+    <string name="quota_dialog_desc">يرسل التطبيق إشعار تنبيه تلقائياً عند بلوغ 80% وإشعار تحذير عند 100% من الحد.</string>
+    <string name="quota_dialog_presets">اختر قيمة سريعة أو أدخل حداً مخصصاً:</string>
+    <string name="quota_dialog_max_label">الحد الأقصى</string>
+    <string name="quota_dialog_period_label">دورة الاحتساب:</string>
+    <string name="quota_dialog_scope_label">نطاق المراقبة:</string>
+    <string name="quota_daily_line">الحد اليومي</string>
 
     <!-- Speed Test Screen -->
     <string name="speed_test_title">اختبار سرعة الاتصال</string>
@@ -55,14 +80,18 @@
     <string name="phase_error">تعذر إتمام الاختبار. تحقق من الاتصال.</string>
     <string name="recent_tests_title">الاختبارات السابقة</string>
     <string name="no_tests_yet">لم يتم إجراء اختبارات سرعة بعد</string>
+    <string name="clear_tests_desc">مسح سجل الاختبارات</string>
 
     <!-- History Screen -->
     <string name="history_title">سجل استهلاك البيانات</string>
     <string name="summary_today">اليوم</string>
     <string name="summary_7days">آخر ٧ أيام</string>
-    <string name="summary_30days">آخر ٣٠ يوماً</string>
+    <string name="summary_this_month">هذا الشهر</string>
     <string name="chart_7days_title">الاستهلاك اليومي (آخر ٧ أيام)</string>
+    <string name="tab_daily_log">السجل اليومي</string>
+    <string name="tab_monthly_log">السجل الشهري</string>
     <string name="col_date">التاريخ</string>
+    <string name="col_month">الشهر</string>
     <string name="col_wifi">واي فاي</string>
     <string name="col_mobile">الهاتف</string>
     <string name="col_total">الإجمالي</string>
@@ -73,12 +102,27 @@
     <string name="cancel">إلغاء</string>
     <string name="empty_history_title">لا يوجد سجل استهلاك بعد</string>
     <string name="empty_history_desc">يتم تسجيل استهلاك Wi-Fi وبيانات الهاتف تلقائياً كل يوم أثناء عمل المراقب.</string>
+    <string name="top_apps_title">أكثر ٥ تطبيقات استهلاكاً</string>
+    <string name="top_apps_refresh_desc">تحديث استهلاك التطبيقات</string>
+    <string name="top_apps_perm_title">مطلوب صلاحية الوصول لبيانات الاستخدام</string>
+    <string name="top_apps_perm_desc">اسمح للتطبيق بقراءة إحصائيات الاستخدام من إعدادات النظام لعرض أكثر ٥ تطبيقات استهلاكاً للإنترنت.</string>
+    <string name="top_apps_perm_btn">منح صلاحية الاستخدام</string>
+    <string name="top_apps_empty">لا توجد بيانات استهلاك مسجلة للتطبيقات في هذه الفترة بعد.</string>
 
     <!-- Settings Screen -->
     <string name="settings_title">الإعدادات</string>
+    <string name="section_data_limit">حد استهلاك البيانات والتنبيهات</string>
+    <string name="pref_data_limit_enable">تفعيل تنبيهات حد الاستهلاك</string>
+    <string name="pref_data_limit_enable_desc">إرسال إشعار تلقائي عند الوصول إلى 80% أو 100% من الحد المحدد</string>
+    <string name="pref_current_limit_prefix">الحد الحالي:</string>
+    <string name="pref_set_limit_btn">ضبط الحد</string>
+    <string name="pref_reset_alert_cycle">إعادة تعيين تنبيهات الدورة الحالية</string>
+    <string name="pref_alert_cycle_reset_done">تم إعادة تعيين حالة التنبيهات للدورة الحالية</string>
+
     <string name="section_units">وحدات القياس</string>
     <string name="unit_bytes">بايت/ثانية (KB/s, MB/s)</string>
     <string name="unit_bits">بت/ثانية (Kbps, Mbps)</string>
+
     <string name="section_notification">إشعار شريط الحالة</string>
     <string name="pref_live_notif">تفعيل الإشعار المباشر في الخلفية</string>
     <string name="pref_live_notif_desc">تشغيل خدمة المراقبة المستمرة لعرض السرعة في شريط الإشعارات</string>
@@ -86,10 +130,37 @@
     <string name="pref_show_usage_in_notif_desc">إظهار إجمالي Wi-Fi وبيانات الهاتف أسفل سرعة الاتصال</string>
     <string name="pref_hide_when_offline">تنبيه هادئ عند انقطاع الاتصال</string>
     <string name="pref_hide_when_offline_desc">تخفيف عرض الإشعار عندما لا يتوفر اتصال بالإنترنت</string>
+    <string name="pref_auto_start_boot">التشغيل التلقائي بعد إعادة تشغيل الهاتف</string>
+    <string name="pref_auto_start_boot_desc">إبقاء عداد السرعة ظاهراً في الشريط العلوي تلقائياً عند تشغيل الجهاز</string>
+    <string name="pref_statusbar_mode_title">قيمة العداد في شريط الحالة العلوي (جوار الساعة)</string>
+    <string name="pref_statusbar_download_only">التحميل فقط (↓)</string>
+    <string name="pref_statusbar_total">الإجمالي (↓ + ↑)</string>
+
+    <string name="section_language">لغة التطبيق</string>
+    <string name="lang_arabic">العربية</string>
+    <string name="lang_english">English</string>
+
     <string name="section_appearance">المظهر</string>
-    <string name="theme_system">تلقائي (حسب النظام)</string>
+    <string name="theme_system">تلقائي</string>
     <string name="theme_dark">داكن</string>
     <string name="theme_light">فاتح</string>
     <string name="reset_session_peaks">تصفير أعلى سرعة في الجلسة</string>
     <string name="session_peaks_reset_done">تم تصفير إحصائيات الجلسة</string>
+
+    <string name="section_developer">نبذة عن المطور</string>
+    <string name="developer_about_desc">تعرف على مطور التطبيق والموقع الإلكتروني الرسمي</string>
+    <string name="developer_about_btn">عرض التفاصيل</string>
+    <string name="developer_dialog_title">نبذة عن المطور</string>
+    <string name="developer_name_label">اسم المطور</string>
+    <string name="developer_name_value">عباس الذاري</string>
+    <string name="developer_website_label">الموقع الإلكتروني</string>
+    <string name="developer_visit_website">زيارة الموقع الإلكتروني</string>
+    <string name="close">إغلاق</string>
+
+    <string name="section_exit">إدارة التطبيق</string>
+    <string name="exit_app_btn">الخروج من التطبيق نهائياً</string>
+    <string name="exit_app_desc">إيقاف عداد السرعة في شريط الإشعارات وإغلاق التطبيق بالكامل</string>
+    <string name="exit_dialog_title">الخروج من التطبيق نهائياً؟</string>
+    <string name="exit_dialog_msg">سيتم إيقاف خدمة مراقبة السرعة وإغلاق التطبيق بالكامل. هل تريد المتابعة؟</string>
+    <string name="exit_confirm">خروج نهائي</string>
 </resources>

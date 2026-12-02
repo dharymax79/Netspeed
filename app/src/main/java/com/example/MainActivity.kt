@@ -51,6 +51,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -69,10 +70,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.data.model.AppLanguage
 import com.example.data.model.LiveSpeedState
 import com.example.data.model.NetworkType
 import com.example.data.model.SpeedUnit
 import com.example.data.monitor.SpeedFormatter
+import com.example.data.preferences.LocaleHelper
 import com.example.ui.SpeedMeterViewModel
 import com.example.ui.screens.HistoryScreen
 import com.example.ui.screens.LiveMeterScreen
@@ -144,9 +147,29 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            val baseContext = LocalContext.current
+            val localizedCtx = remember(baseContext, preferences.language) {
+                LocaleHelper.localizedContext(baseContext, preferences.language)
+            }
+            val layoutDir = if (preferences.language == AppLanguage.ARABIC) {
+                LayoutDirection.Rtl
+            } else {
+                LayoutDirection.Ltr
+            }
+
+            CompositionLocalProvider(
+                LocalContext provides localizedCtx,
+                LocalLayoutDirection provides layoutDir,
+            ) {
                 SpeedMeterTheme(themeMode = preferences.themeMode) {
-                    SpeedMeterRoot(viewModel = viewModel)
+                    SpeedMeterRoot(
+                        viewModel = viewModel,
+                        onExitApp = {
+                            viewModel.prepareExitApp {
+                                finishAndRemoveTask()
+                            }
+                        },
+                    )
                 }
             }
         }
@@ -154,7 +177,10 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun SpeedMeterRoot(viewModel: SpeedMeterViewModel) {
+private fun SpeedMeterRoot(
+    viewModel: SpeedMeterViewModel,
+    onExitApp: () -> Unit,
+) {
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -330,10 +356,12 @@ private fun SpeedMeterRoot(viewModel: SpeedMeterViewModel) {
                                 onSetStatusBarSpeedMode = viewModel::setStatusBarSpeedMode,
                                 onSetAutoStartOnBoot = viewModel::setAutoStartOnBoot,
                                 onSetThemeMode = viewModel::setThemeMode,
+                                onSetLanguage = viewModel::setLanguage,
                                 onSetDataLimitEnabled = viewModel::setDataLimitEnabled,
                                 onUpdateDataLimitConfig = viewModel::updateDataLimitConfig,
                                 onResetAlertCycle = viewModel::resetAlertCycle,
                                 onResetSessionPeaks = viewModel::resetSessionPeaks,
+                                onExitApp = onExitApp,
                             )
                         }
                     }

@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.DailyUsageEntity
+import com.example.data.model.AppLanguage
 import com.example.data.model.SpeedSample
 import com.example.data.model.SpeedUnit
 import com.example.data.monitor.SpeedFormatter
@@ -393,6 +394,7 @@ fun LiveWaveformChart(
 fun DailyUsageBarChart(
     dailyItems: List<DailyUsageEntity>,
     dailyLimitBytes: Long?,
+    language: AppLanguage = AppLanguage.ARABIC,
     modifier: Modifier = Modifier,
 ) {
     // Show up to last 7 days ordered oldest -> newest (left to right)
@@ -445,7 +447,7 @@ fun DailyUsageBarChart(
                 LegendDot(color = CyanElectric, label = stringResource(R.string.wifi_label))
                 LegendDot(color = AmberAlert, label = stringResource(R.string.mobile_label))
                 if (dailyLimitBytes != null) {
-                    LegendDot(color = CoralDanger, label = "الحد اليومي")
+                    LegendDot(color = CoralDanger, label = stringResource(R.string.quota_daily_line))
                 }
             }
 
@@ -462,7 +464,7 @@ fun DailyUsageBarChart(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = SpeedFormatter.formatArabicDateLabel(selectedDay.dateKey),
+                            text = SpeedFormatter.formatDateLabel(selectedDay.dateKey, language),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurface,
                         )

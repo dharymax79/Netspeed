@@ -338,7 +338,11 @@ private fun ConnectionStatusHeader(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = if (activeNotif) "إشعار نشط" else "إشعار متوقف",
+                    text = if (activeNotif) {
+                        stringResource(R.string.notif_badge_active)
+                    } else {
+                        stringResource(R.string.notif_badge_paused)
+                    },
                     style = MaterialTheme.typography.labelMedium,
                     color = if (activeNotif) EmeraldPulse else MaterialTheme.colorScheme.onSurfaceVariant,
                 )

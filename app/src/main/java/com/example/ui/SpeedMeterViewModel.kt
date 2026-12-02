@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.SpeedMeterApp
 import com.example.data.local.DailyUsageEntity
 import com.example.data.local.SpeedTestEntity
+import com.example.data.model.AppLanguage
 import com.example.data.model.AppThemeMode
 import com.example.data.model.DataLimitPeriod
 import com.example.data.model.DataLimitScope
@@ -187,6 +188,20 @@ class SpeedMeterViewModel(application: Application) : AndroidViewModel(applicati
     fun setThemeMode(mode: AppThemeMode) {
         viewModelScope.launch {
             container.preferencesRepository.setThemeMode(mode)
+        }
+    }
+
+    fun setLanguage(language: AppLanguage) {
+        viewModelScope.launch {
+            container.preferencesRepository.setLanguage(language)
+        }
+    }
+
+    fun prepareExitApp(onReadyToFinish: () -> Unit) {
+        viewModelScope.launch {
+            container.speedMonitorRepository.flushPendingTraffic()
+            SpeedMonitorService.stop(app)
+            onReadyToFinish()
         }
     }
 

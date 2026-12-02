@@ -1,0 +1,166 @@
+<resources>
+    <string name="app_name">Internet Speed Monitor</string>
+
+    <!-- Navigation -->
+    <string name="nav_live">Live</string>
+    <string name="nav_test">Speed Test</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Live Meter Screen -->
+    <string name="live_title">Live Speed Monitor</string>
+    <string name="download_label">Download</string>
+    <string name="upload_label">Upload</string>
+    <string name="peak_label">Peak</string>
+    <string name="avg_label">Average</string>
+    <string name="total_speed_label">Total Throughput</string>
+    <string name="chart_title_60s">Live Speed Chart (60s)</string>
+    <string name="today_usage_title">Today\'s Usage</string>
+    <string name="wifi_label">Wi-Fi</string>
+    <string name="mobile_label">Mobile Data</string>
+    <string name="total_label">Total</string>
+    <string name="status_connected_wifi">Connected via Wi-Fi</string>
+    <string name="status_connected_cellular">Connected via Mobile Data</string>
+    <string name="status_connected_ethernet">Connected via Ethernet</string>
+    <string name="status_connected_vpn">Connected via VPN</string>
+    <string name="status_disconnected">Offline</string>
+    <string name="notif_badge_active">Notif Active</string>
+    <string name="notif_badge_paused">Notif Paused</string>
+    <string name="toggle_notification_on">Enable Live Notification</string>
+    <string name="toggle_notification_off">Stop Live Notification</string>
+    <string name="notification_permission_banner_title">Show Speed in Status Bar</string>
+    <string name="notification_permission_banner_desc">Allow notifications to display real-time download and upload speed in your status bar while using other apps.</string>
+    <string name="grant_permission">Grant Permission</string>
+
+    <!-- Notification & Alerts -->
+    <string name="notif_channel_name">Live Internet Speed</string>
+    <string name="notif_channel_desc">Displays real-time download/upload speeds and daily data usage</string>
+    <string name="notif_action_stop">Stop</string>
+    <string name="notif_offline_title">No Internet Connection</string>
+    <string name="notif_today_prefix">Today</string>
+    <string name="notif_limit_prefix">Limit</string>
+    <string name="alerts_channel_name">Data Usage Limit Alerts</string>
+    <string name="alerts_channel_desc">Instant alerts when data usage reaches 80% or 100% of your set limit</string>
+
+    <!-- Data Quota -->
+    <string name="quota_title">Data Usage Limit</string>
+    <string name="quota_edit_desc">Edit data limit</string>
+    <string name="quota_empty_desc">Set a maximum limit to receive instant alerts when reaching 80% or 100% of your quota.</string>
+    <string name="quota_setup_cta">Set Data Limit</string>
+    <string name="quota_period_daily">Daily</string>
+    <string name="quota_period_monthly">Monthly</string>
+    <string name="quota_scope_mobile">Mobile Data</string>
+    <string name="quota_scope_mobile_only">Mobile Data Only</string>
+    <string name="quota_scope_all">All (Wi-Fi + Mobile)</string>
+    <string name="quota_scope_all_short">Wi-Fi + Mobile</string>
+    <string name="quota_exceeded_badge">Limit Exceeded 100%</string>
+    <string name="quota_warning_badge">80% Warning</string>
+    <string name="quota_hint_badge">Alerts at 80% &amp; 100%</string>
+    <string name="quota_dialog_title">Set Data Usage Limit</string>
+    <string name="quota_dialog_desc">The app sends a warning notification at 80% and a critical alert at 100% of the limit.</string>
+    <string name="quota_dialog_presets">Choose a quick preset or enter a custom limit:</string>
+    <string name="quota_dialog_max_label">Max Limit</string>
+    <string name="quota_dialog_period_label">Reset Period:</string>
+    <string name="quota_dialog_scope_label">Monitor Scope:</string>
+    <string name="quota_daily_line">Daily Limit</string>
+
+    <!-- Speed Test Screen -->
+    <string name="speed_test_title">Connection Speed Test</string>
+    <string name="speed_test_subtitle">Real-time measurement of download, upload, and latency</string>
+    <string name="start_test">Start Test</string>
+    <string name="stop_test">Stop Test</string>
+    <string name="retest">Test Again</string>
+    <string name="ping_label">Ping</string>
+    <string name="jitter_label">Jitter</string>
+    <string name="phase_idle">Ready to measure your peak connection speed</string>
+    <string name="phase_ping">Measuring latency…</string>
+    <string name="phase_download">Testing download speed…</string>
+    <string name="phase_upload">Testing upload speed…</string>
+    <string name="phase_done">Speed test completed</string>
+    <string name="phase_error">Could not complete test. Check connection.</string>
+    <string name="recent_tests_title">Recent Speed Tests</string>
+    <string name="no_tests_yet">No speed tests run yet</string>
+    <string name="clear_tests_desc">Clear test history</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Data Usage History</string>
+    <string name="summary_today">Today</string>
+    <string name="summary_7days">Last 7 Days</string>
+    <string name="summary_this_month">This Month</string>
+    <string name="chart_7days_title">Daily Usage (Last 7 Days)</string>
+    <string name="tab_daily_log">Daily Log</string>
+    <string name="tab_monthly_log">Monthly Log</string>
+    <string name="col_date">Date</string>
+    <string name="col_month">Month</string>
+    <string name="col_wifi">Wi-Fi</string>
+    <string name="col_mobile">Mobile</string>
+    <string name="col_total">Total</string>
+    <string name="clear_history">Clear History</string>
+    <string name="clear_history_confirm_title">Clear Usage History?</string>
+    <string name="clear_history_confirm_msg">All recorded daily data usage logs will be permanently deleted.</string>
+    <string name="confirm">Confirm</string>
+    <string name="cancel">Cancel</string>
+    <string name="empty_history_title">No Usage History Yet</string>
+    <string name="empty_history_desc">Wi-Fi and mobile data usage are logged automatically every day while monitoring is active.</string>
+    <string name="top_apps_title">Top 5 Data-Consuming Apps</string>
+    <string name="top_apps_refresh_desc">Refresh app usage</string>
+    <string name="top_apps_perm_title">Usage Access Permission Required</string>
+    <string name="top_apps_perm_desc">Grant Usage Access in system settings to display the top 5 data-consuming apps.</string>
+    <string name="top_apps_perm_btn">Grant Usage Access</string>
+    <string name="top_apps_empty">No app data consumption recorded for this period yet.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="section_data_limit">Data Limit &amp; Alerts</string>
+    <string name="pref_data_limit_enable">Enable Data Limit Alerts</string>
+    <string name="pref_data_limit_enable_desc">Send automatic notifications when usage hits 80% or 100% of the limit</string>
+    <string name="pref_current_limit_prefix">Current Limit:</string>
+    <string name="pref_set_limit_btn">Set Limit</string>
+    <string name="pref_reset_alert_cycle">Reset Current Cycle Alerts</string>
+    <string name="pref_alert_cycle_reset_done">Current cycle alert state has been reset</string>
+
+    <string name="section_units">Measurement Units</string>
+    <string name="unit_bytes">Bytes/sec (KB/s, MB/s)</string>
+    <string name="unit_bits">Bits/sec (Kbps, Mbps)</string>
+
+    <string name="section_notification">Status Bar Notification</string>
+    <string name="pref_live_notif">Enable Live Background Notification</string>
+    <string name="pref_live_notif_desc">Run continuous monitor service to show speed in status bar</string>
+    <string name="pref_show_usage_in_notif">Show Today\'s Usage in Notification</string>
+    <string name="pref_show_usage_in_notif_desc">Display Wi-Fi and mobile totals below live speed</string>
+    <string name="pref_hide_when_offline">Quiet Mode When Offline</string>
+    <string name="pref_hide_when_offline_desc">Simplify notification display when internet is disconnected</string>
+    <string name="pref_auto_start_boot">Auto-Start After Device Reboot</string>
+    <string name="pref_auto_start_boot_desc">Keep speed meter visible in the top bar automatically after restart</string>
+    <string name="pref_statusbar_mode_title">Status Bar Icon Value (Next to Clock)</string>
+    <string name="pref_statusbar_download_only">Download Only (↓)</string>
+    <string name="pref_statusbar_total">Total (↓ + ↑)</string>
+
+    <string name="section_language">App Language</string>
+    <string name="lang_arabic">العربية</string>
+    <string name="lang_english">English</string>
+
+    <string name="section_appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="reset_session_peaks">Reset Session Peak Speeds</string>
+    <string name="session_peaks_reset_done">Session peak stats reset</string>
+
+    <string name="section_developer">About Developer</string>
+    <string name="developer_about_desc">View developer details and official website</string>
+    <string name="developer_about_btn">View Details</string>
+    <string name="developer_dialog_title">About Developer</string>
+    <string name="developer_name_label">Developer Name</string>
+    <string name="developer_name_value">Abbas Al-Dhari (عباس الذاري)</string>
+    <string name="developer_website_label">Official Website</string>
+    <string name="developer_visit_website">Visit Website</string>
+    <string name="close">Close</string>
+
+    <string name="section_exit">Application Control</string>
+    <string name="exit_app_btn">Exit App Permanently</string>
+    <string name="exit_app_desc">Stop the status bar speed monitor and close the app completely</string>
+    <string name="exit_dialog_title">Exit App Permanently?</string>
+    <string name="exit_dialog_msg">The speed monitoring service will stop and the app will close completely. Continue?</string>
+    <string name="exit_confirm">Exit Now</string>
+</resources>

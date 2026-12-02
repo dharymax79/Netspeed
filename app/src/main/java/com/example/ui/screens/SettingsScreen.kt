@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,11 +17,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -27,6 +40,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -40,9 +54,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.model.AppLanguage
 import com.example.data.model.AppThemeMode
 import com.example.data.model.DataLimitPeriod
 import com.example.data.model.DataLimitScope
@@ -53,7 +69,10 @@ import com.example.data.model.UserPreferences
 import com.example.data.monitor.DataAlertNotifier
 import com.example.data.monitor.SpeedFormatter
 import com.example.ui.components.DataLimitConfigDialog
+import com.example.ui.theme.CyanElectric
 import kotlinx.coroutines.launch
+
+private const val DEVELOPER_WEBSITE_URL = "https://speed.is-great.net/"
 
 @Composable
 fun SettingsScreen(
@@ -67,15 +86,19 @@ fun SettingsScreen(
     onSetStatusBarSpeedMode: (StatusBarSpeedMode) -> Unit,
     onSetAutoStartOnBoot: (Boolean) -> Unit,
     onSetThemeMode: (AppThemeMode) -> Unit,
+    onSetLanguage: (AppLanguage) -> Unit,
     onSetDataLimitEnabled: (Boolean) -> Unit,
     onUpdateDataLimitConfig: (Long, DataLimitPeriod, DataLimitScope) -> Unit,
     onResetAlertCycle: () -> Unit,
     onResetSessionPeaks: () -> Unit,
+    onExitApp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showLimitDialog by remember { mutableStateOf(false) }
+    var showDeveloperDialog by remember { mutableStateOf(false) }
+    var showExitConfirmDialog by remember { mutableStateOf(false) }
 
     val notifLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -86,6 +109,7 @@ fun SettingsScreen(
     }
 
     val peaksResetMsg = stringResource(R.string.session_peaks_reset_done)
+    val alertCycleResetMsg = stringResource(R.string.pref_alert_cycle_reset_done)
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -108,19 +132,19 @@ fun SettingsScreen(
 
             // Section 1: Data Usage Limit & 80%/100% Alerts
             item {
-                SettingsCard(title = "حد استهلاك البيانات والتنبيهات") {
+                SettingsCard(title = stringResource(R.string.section_data_limit)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                             Text(
-                                text = "تفعيل تنبيهات حد الاستهلاك",
+                                text = stringResource(R.string.pref_data_limit_enable),
                                 style = MaterialTheme.typography.bodyLarge,
                             )
                             Text(
-                                text = "إرسال إشعار تلقائي عند الوصول إلى 80% أو 100% من الحد المحدد",
+                                text = stringResource(R.string.pref_data_limit_enable_desc),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -143,8 +167,16 @@ fun SettingsScreen(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    val periodLabel = if (preferences.dataLimitPeriod == DataLimitPeriod.DAILY) "يومي" else "شهري"
-                    val scopeLabel = if (preferences.dataLimitScope == DataLimitScope.MOBILE_ONLY) "بيانات الهاتف فقط" else "الكل (Wi-Fi + الهاتف)"
+                    val periodLabel = if (preferences.dataLimitPeriod == DataLimitPeriod.DAILY) {
+                        stringResource(R.string.quota_period_daily)
+                    } else {
+                        stringResource(R.string.quota_period_monthly)
+                    }
+                    val scopeLabel = if (preferences.dataLimitScope == DataLimitScope.MOBILE_ONLY) {
+                        stringResource(R.string.quota_scope_mobile_only)
+                    } else {
+                        stringResource(R.string.quota_scope_all)
+                    }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -153,7 +185,7 @@ fun SettingsScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "الحد الحالي: $periodLabel • $scopeLabel",
+                                text = "${stringResource(R.string.pref_current_limit_prefix)} $periodLabel • $scopeLabel",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -170,7 +202,7 @@ fun SettingsScreen(
                             onClick = { showLimitDialog = true },
                             modifier = Modifier.testTag("settings_edit_data_limit_button"),
                         ) {
-                            Text("ضبط الحد")
+                            Text(stringResource(R.string.pref_set_limit_btn))
                         }
                     }
 
@@ -180,14 +212,14 @@ fun SettingsScreen(
                             onClick = {
                                 onResetAlertCycle()
                                 scope.launch {
-                                    snackbarHostState.showSnackbar("تم إعادة تعيين حالة التنبيهات للدورة الحالية")
+                                    snackbarHostState.showSnackbar(alertCycleResetMsg)
                                 }
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("reset_alert_cycle_button"),
                         ) {
-                            Text("إعادة تعيين تنبيهات الدورة الحالية")
+                            Text(stringResource(R.string.pref_reset_alert_cycle))
                         }
                     }
                 }
@@ -238,8 +270,8 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.outlineVariant,
                     )
                     SettingsSwitchRow(
-                        title = "التشغيل التلقائي بعد إعادة تشغيل الهاتف",
-                        subtitle = "إبقاء عداد السرعة ظاهراً في الشريط العلوي تلقائياً عند تشغيل الجهاز",
+                        title = stringResource(R.string.pref_auto_start_boot),
+                        subtitle = stringResource(R.string.pref_auto_start_boot_desc),
                         checked = preferences.autoStartOnBoot,
                         testTag = "switch_auto_start_boot",
                         onCheckedChange = onSetAutoStartOnBoot,
@@ -249,7 +281,7 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.outlineVariant,
                     )
                     Text(
-                        text = "قيمة العداد في شريط الحالة العلوي (جوار الساعة)",
+                        text = stringResource(R.string.pref_statusbar_mode_title),
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.padding(bottom = 6.dp),
                     )
@@ -260,20 +292,50 @@ fun SettingsScreen(
                         FilterChip(
                             selected = preferences.statusBarSpeedMode == StatusBarSpeedMode.DOWNLOAD_ONLY,
                             onClick = { onSetStatusBarSpeedMode(StatusBarSpeedMode.DOWNLOAD_ONLY) },
-                            label = { Text("التحميل فقط (↓)") },
+                            label = { Text(stringResource(R.string.pref_statusbar_download_only)) },
                             modifier = Modifier.testTag("statusbar_download_chip"),
                         )
                         FilterChip(
                             selected = preferences.statusBarSpeedMode == StatusBarSpeedMode.TOTAL_COMBINED,
                             onClick = { onSetStatusBarSpeedMode(StatusBarSpeedMode.TOTAL_COMBINED) },
-                            label = { Text("الإجمالي (↓ + ↑)") },
+                            label = { Text(stringResource(R.string.pref_statusbar_total)) },
                             modifier = Modifier.testTag("statusbar_total_chip"),
                         )
                     }
                 }
             }
 
-            // Section 3: Measurement Units
+            // Section 3: App Language (Arabic / English)
+            item {
+                SettingsCard(title = stringResource(R.string.section_language)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Language,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        FilterChip(
+                            selected = preferences.language == AppLanguage.ARABIC,
+                            onClick = { onSetLanguage(AppLanguage.ARABIC) },
+                            label = { Text(stringResource(R.string.lang_arabic)) },
+                            modifier = Modifier.testTag("lang_arabic_chip"),
+                        )
+                        FilterChip(
+                            selected = preferences.language == AppLanguage.ENGLISH,
+                            onClick = { onSetLanguage(AppLanguage.ENGLISH) },
+                            label = { Text(stringResource(R.string.lang_english)) },
+                            modifier = Modifier.testTag("lang_english_chip"),
+                        )
+                    }
+                }
+            }
+
+            // Section 4: Measurement Units
             item {
                 SettingsCard(title = stringResource(R.string.section_units)) {
                     RadioOptionRow(
@@ -291,7 +353,7 @@ fun SettingsScreen(
                 }
             }
 
-            // Section 4: Theme Appearance
+            // Section 5: Theme Appearance
             item {
                 SettingsCard(title = stringResource(R.string.section_appearance)) {
                     Row(
@@ -313,27 +375,92 @@ fun SettingsScreen(
                         FilterChip(
                             selected = preferences.themeMode == AppThemeMode.SYSTEM,
                             onClick = { onSetThemeMode(AppThemeMode.SYSTEM) },
-                            label = { Text("تلقائي") },
+                            label = { Text(stringResource(R.string.theme_system)) },
                             modifier = Modifier.testTag("theme_system_chip"),
                         )
                     }
                 }
             }
 
-            // Section 5: Reset Session Peaks
+            // Section 6: About Developer
             item {
-                OutlinedButton(
-                    onClick = {
-                        onResetSessionPeaks()
-                        scope.launch {
-                            snackbarHostState.showSnackbar(peaksResetMsg)
+                SettingsCard(title = stringResource(R.string.section_developer)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f).padding(end = 10.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Info,
+                                contentDescription = null,
+                                tint = CyanElectric,
+                                modifier = Modifier.size(22.dp),
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = stringResource(R.string.developer_about_desc),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("reset_session_peaks_button"),
-                ) {
-                    Text(stringResource(R.string.reset_session_peaks))
+
+                        Button(
+                            onClick = { showDeveloperDialog = true },
+                            modifier = Modifier.testTag("about_developer_button"),
+                        ) {
+                            Text(stringResource(R.string.developer_about_btn))
+                        }
+                    }
+                }
+            }
+
+            // Section 7: Reset Session Peaks & Exit App Permanently
+            item {
+                SettingsCard(title = stringResource(R.string.section_exit)) {
+                    OutlinedButton(
+                        onClick = {
+                            onResetSessionPeaks()
+                            scope.launch {
+                                snackbarHostState.showSnackbar(peaksResetMsg)
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("reset_session_peaks_button"),
+                    ) {
+                        Text(stringResource(R.string.reset_session_peaks))
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Text(
+                        text = stringResource(R.string.exit_app_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = { showExitConfirmDialog = true },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError,
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("exit_app_permanently_button"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.exit_app_btn))
+                    }
                 }
             }
         }
@@ -348,6 +475,135 @@ fun SettingsScreen(
             onSave = { bytes, period, scopeChoice ->
                 onUpdateDataLimitConfig(bytes, period, scopeChoice)
                 showLimitDialog = false
+            },
+        )
+    }
+
+    if (showDeveloperDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeveloperDialog = false },
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = null,
+                    tint = CyanElectric,
+                    modifier = Modifier.size(32.dp),
+                )
+            },
+            title = {
+                Text(
+                    text = stringResource(R.string.developer_dialog_title),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text(
+                                text = stringResource(R.string.developer_name_label),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = stringResource(R.string.developer_name_value),
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse(DEVELOPER_WEBSITE_URL)),
+                                    )
+                                }
+                            },
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text(
+                                text = stringResource(R.string.developer_website_label),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                Text(
+                                    text = DEVELOPER_WEBSITE_URL,
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = CyanElectric,
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse(DEVELOPER_WEBSITE_URL)),
+                            )
+                        }
+                    },
+                    modifier = Modifier.testTag("developer_visit_website_button"),
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(stringResource(R.string.developer_visit_website))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showDeveloperDialog = false },
+                    modifier = Modifier.testTag("developer_close_dialog_button"),
+                ) {
+                    Text(stringResource(R.string.close))
+                }
+            },
+        )
+    }
+
+    if (showExitConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showExitConfirmDialog = false },
+            title = { Text(stringResource(R.string.exit_dialog_title)) },
+            text = { Text(stringResource(R.string.exit_dialog_msg)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showExitConfirmDialog = false
+                        onExitApp()
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                    modifier = Modifier.testTag("confirm_exit_app_button"),
+                ) {
+                    Text(stringResource(R.string.exit_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showExitConfirmDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
             },
         )
     }

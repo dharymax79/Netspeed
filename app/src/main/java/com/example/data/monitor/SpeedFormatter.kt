@@ -87,24 +87,31 @@ object SpeedFormatter {
         return sdf.format(Date(nowMs))
     }
 
-    fun formatArabicDateLabel(dateKey: String): String {
+    fun formatDateLabel(
+        dateKey: String,
+        language: com.example.data.model.AppLanguage = com.example.data.model.AppLanguage.ARABIC,
+    ): String {
+        val isArabic = language == com.example.data.model.AppLanguage.ARABIC
         val today = todayDateKey()
-        if (dateKey == today) return "اليوم"
+        if (dateKey == today) return if (isArabic) "اليوم" else "Today"
 
         val cal = Calendar.getInstance()
         cal.add(Calendar.DAY_OF_YEAR, -1)
         val yesterday = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.time)
-        if (dateKey == yesterday) return "أمس"
+        if (dateKey == yesterday) return if (isArabic) "أمس" else "Yesterday"
 
         return runCatching {
             val parsed = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(dateKey)
             if (parsed != null) {
-                SimpleDateFormat("d MMM", Locale("ar")).format(parsed)
+                val loc = if (isArabic) Locale("ar") else Locale.ENGLISH
+                SimpleDateFormat("d MMM", loc).format(parsed)
             } else {
                 dateKey
             }
         }.getOrDefault(dateKey)
     }
+
+    fun formatArabicDateLabel(dateKey: String): String = formatDateLabel(dateKey, com.example.data.model.AppLanguage.ARABIC)
 
     fun formatShortDayLabel(dateKey: String): String {
         return runCatching {
@@ -117,14 +124,20 @@ object SpeedFormatter {
         }.getOrDefault(dateKey)
     }
 
-    fun formatArabicMonthLabel(monthKey: String): String {
+    fun formatMonthLabel(
+        monthKey: String,
+        language: com.example.data.model.AppLanguage = com.example.data.model.AppLanguage.ARABIC,
+    ): String {
+        val loc = if (language == com.example.data.model.AppLanguage.ARABIC) Locale("ar") else Locale.ENGLISH
         return runCatching {
             val parsed = SimpleDateFormat("yyyy-MM", Locale.US).parse(monthKey)
             if (parsed != null) {
-                SimpleDateFormat("MMMM yyyy", Locale("ar")).format(parsed)
+                SimpleDateFormat("MMMM yyyy", loc).format(parsed)
             } else {
                 monthKey
             }
         }.getOrDefault(monthKey)
     }
+
+    fun formatArabicMonthLabel(monthKey: String): String = formatMonthLabel(monthKey, com.example.data.model.AppLanguage.ARABIC)
 }

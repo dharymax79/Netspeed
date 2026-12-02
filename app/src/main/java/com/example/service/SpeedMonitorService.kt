@@ -93,6 +93,7 @@ class SpeedMonitorService : Service() {
     }
 
     private fun buildNotification(live: LiveSpeedState, prefs: UserPreferences): Notification {
+        val locContext = com.example.data.preferences.LocaleHelper.localizedContext(this, prefs.language)
         val downStr = SpeedFormatter.formatSpeed(live.downloadBytesPerSec, prefs.speedUnit)
         val upStr = SpeedFormatter.formatSpeed(live.uploadBytesPerSec, prefs.speedUnit)
 
@@ -109,14 +110,14 @@ class SpeedMonitorService : Service() {
 
         val netLabel = when (live.networkType) {
             NetworkType.WIFI -> "Wi-Fi"
-            NetworkType.CELLULAR -> "بيانات الهاتف"
-            NetworkType.ETHERNET -> "إيثرنت"
+            NetworkType.CELLULAR -> locContext.getString(R.string.mobile_label)
+            NetworkType.ETHERNET -> if (prefs.language == com.example.data.model.AppLanguage.ARABIC) "إيثرنت" else "Ethernet"
             NetworkType.VPN -> "VPN"
-            NetworkType.OFFLINE -> "غير متصل"
+            NetworkType.OFFLINE -> locContext.getString(R.string.status_disconnected)
         }
 
         val title = if (isOffline && prefs.quietWhenOffline) {
-            getString(R.string.notif_offline_title)
+            locContext.getString(R.string.notif_offline_title)
         } else {
             "↓ $downStr   •   ↑ $upStr"
         }
@@ -125,10 +126,12 @@ class SpeedMonitorService : Service() {
         if (prefs.showUsageInNotification) {
             val wifiToday = SpeedFormatter.formatShortDataSize(live.todayWifiBytes)
             val mobToday = SpeedFormatter.formatShortDataSize(live.todayMobileBytes)
-            contentParts.add("اليوم: Wi-Fi $wifiToday • الهاتف $mobToday")
+            val todayPrefix = locContext.getString(R.string.notif_today_prefix)
+            val mobShort = locContext.getString(R.string.col_mobile)
+            contentParts.add("$todayPrefix: Wi-Fi $wifiToday • $mobShort $mobToday")
         }
         if (live.quotaStatus.enabled) {
-            contentParts.add("الحد: ${live.quotaStatus.percentage}%")
+            contentParts.add("${locContext.getString(R.string.notif_limit_prefix)}: ${live.quotaStatus.percentage}%")
         }
 
         val openIntent = Intent(this, MainActivity::class.java).apply {
@@ -164,7 +167,7 @@ class SpeedMonitorService : Service() {
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(openPending)
-            .addAction(0, getString(R.string.notif_action_stop), stopPending)
+            .addAction(0, locContext.getString(R.string.notif_action_stop), stopPending)
             .build()
     }
 
